@@ -1,0 +1,7 @@
+.app{display:flex;height:100vh}
+.sidebar{width:220px;background:var(--primary);color:white;padding:20px}
+.header{font-weight:700;margin-bottom:20px}
+.sidebar ul{list-style:none;padding:0}
+.sidebar li{margin:12px 0}
+.sidebar a{color:white}
+.main{flex:1;padding:24px;overflow:auto}

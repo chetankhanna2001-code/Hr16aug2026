@@ -1,0 +1,11 @@
+:root{
+  --primary: #1f3a5f;
+  --accent: #2e8b76;
+  --background: #f5f7fa;
+  --text: #1a1a1a;
+}
+
+*{box-sizing:border-box}
+html,body,#root{height:100%;}
+body{margin:0;background:var(--background);color:var(--text);font-family:Inter, system-ui, Arial, sans-serif}
+a{color:var(--primary);text-decoration:none}
