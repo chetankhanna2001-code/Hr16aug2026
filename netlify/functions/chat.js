@@ -1,7 +1,12 @@
-import { Handler } from '@netlify/functions';
-import { AzureOpenAI } from '@azure/openai';
+const fetch = globalThis.fetch || require('node-fetch');
+let AzureOpenAI = null;
+try {
+  AzureOpenAI = require('@azure/openai').AzureOpenAI;
+} catch (e) {
+  console.warn('Optional @azure/openai not installed in function environment; running in demo fallback mode.');
+}
 
-const handler: Handler = async (event) => {
+exports.handler = async function (event, context) {
   try {
     if (!event.body) return { statusCode: 400, body: JSON.stringify({ error: 'Missing body' }) };
     const { message, history } = JSON.parse(event.body);
@@ -17,13 +22,20 @@ const handler: Handler = async (event) => {
       };
     }
 
+    if (!AzureOpenAI) {
+      return {
+        statusCode: 200,
+        body: JSON.stringify({ reply: "I'm in demo mode. I can help with leave, payroll, benefits, and policies. For detailed or sensitive info, please contact HR." }),
+      };
+    }
+
     const client = new AzureOpenAI({ endpoint, apiKey });
 
     const system = { role: 'system', content: "You are an HR assistant. Scope: leave, payroll, benefits, policies. Politely redirect off-topic questions back to HR." };
     const intro = { role: 'assistant', content: "Hi, I'm your HR assistant. Ask me about leave, payroll, or policies." };
 
     const messages = [system, intro];
-    if (Array.isArray(history)) messages.push(...history.map((h: any) => ({ role: h.role, content: h.content })));
+    if (Array.isArray(history)) messages.push(...history.map((h) => ({ role: h.role, content: h.content })));
     messages.push({ role: 'user', content: message });
 
     const resp = await client.chat.completions.create({
@@ -45,5 +57,3 @@ const handler: Handler = async (event) => {
     return { statusCode: 500, body: JSON.stringify({ reply: 'Server error' }) };
   }
 };
-
-export { handler };
